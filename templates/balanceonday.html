@@ -1,0 +1,137 @@
+{extends file="layout.html"}
+{block name=title}{trans("LMS")}: {$layout.pagetitle|striphtml}{/block}
+{block name=module_content}
+
+<H1>{$layout.pagetitle}</H1>
+
+{if $error}
+<div class="alert error">
+    <ul>
+    {foreach $error as $err}
+        <li>{$err}</li>
+    {/foreach}
+    </ul>
+</div>
+{/if}
+
+<FORM METHOD="POST" NAME="balanceform" id="balanceform">
+<INPUT type="hidden" name="action" value="generate">
+
+<TABLE class="lmsbox">
+<THEAD>
+<TR>
+    <TD class="bold" colspan="2" style="background-color: #f0f0f0;">
+        <i class="lms-ui-icon-calendar"></i> {trans("Report Parameters")}
+    </TD>
+</TR>
+</THEAD>
+<TBODY>
+<TR>
+    <TD style="width: 200px;">
+        <B>{trans("Balance date:")}</B>
+    </TD>
+    <TD>
+        <INPUT type="text" name="balancedate" id="balancedate" value="{$balancedate}" size="15"
+            {tip class="lms-ui-date" text="Date for balance calculation in format YYYY/MM/DD - click to select from calendar" trigger="balancedate"}
+            placeholder="YYYY/MM/DD">
+    </TD>
+</TR>
+<TR>
+    <TD style="width: 200px;">
+        <B>{trans("Show customers:")}</B>
+    </TD>
+    <TD>
+        <SELECT name="balance_filter" id="balance_filter">
+            <OPTION value="nonzero" {if !$balance_filter || $balance_filter == 'nonzero'}selected{/if}>{trans("With non-zero balance (default)")}</OPTION>
+            <OPTION value="all" {if $balance_filter == 'all'}selected{/if}>{trans("All customers")}</OPTION>
+            <OPTION value="positive" {if $balance_filter == 'positive'}selected{/if}>{trans("With positive balance only")}</OPTION>
+            <OPTION value="negative" {if $balance_filter == 'negative'}selected{/if}>{trans("With negative balance only")}</OPTION>
+            <OPTION value="zero" {if $balance_filter == 'zero'}selected{/if}>{trans("With zero balance only")}</OPTION>
+        </SELECT>
+    </TD>
+</TR>
+</TBODY>
+</TABLE>
+
+<TABLE class="lmsbox" style="margin-top: 10px;">
+<TR>
+    <TD class="text-right" style="padding: 10px;">
+        <button type="submit" name="generate" value="1" class="btn btn-primary btn-large">
+            <i class="lms-ui-icon-search"></i> {trans("Generate Report")}
+        </button>
+    </TD>
+</TR>
+</TABLE>
+
+</FORM>
+
+{if $balances}
+<TABLE class="lmsbox" style="margin-top: 20px;">
+<THEAD>
+<TR>
+    <TD class="bold" colspan="7" style="background-color: #f0f0f0;">
+        <i class="lms-ui-icon-list"></i> {trans("Customer Balances as of")} {$balancedate_formatted}
+    </TD>
+</TR>
+<TR>
+    <TD class="bold">{trans("No.")}</TD>
+    <TD class="bold">{trans("Customer Name")}</TD>
+    <TD class="bold">{trans("Address")}</TD>
+    <TD class="bold">{trans("City")}</TD>
+    <TD class="bold">{trans("ZIP")}</TD>
+    <TD class="bold">{trans("TIN")}</TD>
+    <TD class="bold text-right">{trans("Balance")}</TD>
+</TR>
+</THEAD>
+<TBODY>
+{foreach $balances as $idx => $customer}
+<TR class="{if $customer.balance < 0}alert{/if}">
+    <TD>{$idx + 1}</TD>
+    <TD>{$customer.customername|escape}</TD>
+    <TD>{$customer.address|escape}</TD>
+    <TD>{$customer.city|escape}</TD>
+    <TD>{$customer.zip|escape}</TD>
+    <TD>{$customer.ten|escape}</TD>
+    <TD class="text-right {if $customer.balance < 0}blend{/if}">
+        {$customer.balance|money_format}
+    </TD>
+</TR>
+{/foreach}
+</TBODY>
+<TFOOT>
+<TR>
+    <TD colspan="6" class="bold text-right">{trans("Total Balance:")}</TD>
+    <TD class="bold text-right {if $total_balance < 0}blend{/if}">
+        {$total_balance|money_format}
+    </TD>
+</TR>
+<TR>
+    <TD colspan="7" class="text-right" style="padding: 10px; background-color: #f9f9f9;">
+        <span class="bold">{trans("Summary:")}</span>
+        {trans("Positive:")} <span class="bold" style="color: green;">{$positive_count}</span> |
+        {trans("Negative:")} <span class="bold" style="color: red;">{$negative_count}</span> |
+        {trans("Zero:")} <span class="bold">{$zero_count}</span> |
+        {trans("Displayed:")} <span class="bold">{$total_count}</span>
+    </TD>
+</TR>
+</TFOOT>
+</TABLE>
+
+<FORM METHOD="POST" NAME="exportform" id="exportform" target="_blank">
+<INPUT type="hidden" name="action" value="export">
+<INPUT type="hidden" name="balancedate" value="{$balancedate}">
+<INPUT type="hidden" name="balance_filter" value="{$balance_filter}">
+
+<TABLE class="lmsbox" style="margin-top: 10px;">
+<TR>
+    <TD class="text-right" style="padding: 10px;">
+        <button type="submit" name="export" value="1" class="btn btn-success btn-large">
+            <i class="lms-ui-icon-print"></i> {trans("Export to HTML/PDF")}
+        </button>
+    </TD>
+</TR>
+</TABLE>
+</FORM>
+{/if}
+
+{/block}
